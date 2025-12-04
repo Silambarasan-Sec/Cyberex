@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>IP Finder</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --accent: #22d3ee;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+    }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      background: radial-gradient(circle at 20% 20%, #1e293b, #0f172a 40%), #0f172a;
+      color: var(--text); font-family: "Segoe UI", system-ui, sans-serif;
+    }
+    .card {
+      width: min(640px, 92vw); background: var(--panel); border: 1px solid #1f2937;
+      border-radius: 16px; padding: 28px; box-shadow: 0 20px 70px rgba(0,0,0,.45);
+    }
+    h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: -0.3px; }
+    p { margin: 0 0 18px; color: var(--muted); }
+    form { display: grid; gap: 12px; }
+    label { font-weight: 600; color: var(--text); }
+    input[type="text"] {
+      width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid #1f2937;
+      background: #0b1220; color: var(--text); font-size: 15px;
+    }
+    input[type="text"]:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+    button {
+      padding: 12px 16px; border: none; border-radius: 10px; font-size: 15px; font-weight: 700;
+      color: #0b1220; background: var(--accent); cursor: pointer; transition: transform .08s ease, box-shadow .15s;
+      box-shadow: 0 12px 35px rgba(34, 211, 238, 0.25);
+    }
+    button:hover { transform: translateY(-1px); }
+    button:active { transform: translateY(0); box-shadow: none; }
+    .result { margin-top: 18px; padding: 14px; background: #0b1220; border-radius: 10px; border: 1px solid #1f2937; }
+    .result h3 { margin: 0 0 10px; font-size: 17px; }
+    .row { display: grid; grid-template-columns: 140px 1fr; gap: 10px; padding: 6px 0; border-bottom: 1px solid #1f2937; }
+    .row:last-child { border-bottom: none; }
+    .label { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>IP Finder</h1>
+    <p>Look up geolocation, network, WHOIS, and risk details for any IP or domain.</p>
+
+    <form action="/lookup" method="post">
+      <label for="ip">IP address or domain</label>
+      <input id="ip" name="ip" type="text" placeholder="e.g. 8.8.8.8 or example.com" value="{{ input_value or '' }}" required>
+      <button type="submit">Find Details</button>
+    </form>
+
+    <!-- Example of rendering results -->
+    {% if lookup_error %}
+    <section class="result">
+      <h3>Lookup Error</h3>
+      <div class="row"><div class="label">Status</div><div>{{ lookup_error }}</div></div>
+    </section>
+    {% endif %}
+
+    {% if has_result %}
+    <section class="result">
+      <h3>Result</h3>
+      {% if domain %}
+      <div class="row"><div class="label">Domain</div><div>{{ domain }}</div></div>
+      <div class="row"><div class="label">Resolved IP</div><div>{{ resolved_ip }}</div></div>
+      {% endif %}
+      <div class="row"><div class="label">IP</div><div>{{ ip }}</div></div>
+      <div class="row"><div class="label">City</div><div>{{ city }}</div></div>
+      <div class="row"><div class="label">Region</div><div>{{ region }}</div></div>
+      <div class="row"><div class="label">Country</div><div>{{ country }}</div></div>
+      <div class="row"><div class="label">ISP</div><div>{{ isp }}</div></div>
+    </section>
+
+    {% if risk_error %}
+    <section class="result">
+      <h3>Risk (ipbase)</h3>
+      <div class="row"><div class="label">Status</div><div>{{ risk_error }}</div></div>
+    </section>
+    {% elif risk %}
+    <section class="result">
+      <h3>Risk (ipbase)</h3>
+      <div class="row"><div class="label">Risk Score</div><div>{{ risk.risk_score or 'N/A' }}</div></div>
+      <div class="row"><div class="label">VPN</div><div>{{ risk.is_vpn }}</div></div>
+      <div class="row"><div class="label">TOR</div><div>{{ risk.is_tor }}</div></div>
+      <div class="row"><div class="label">Proxy</div><div>{{ risk.is_proxy }}</div></div>
+    </section>
+    {% endif %}
+
+    {% if whois %}
+    <section class="result">
+      <h3>WHOIS</h3>
+      <div class="row"><div class="label">ASN</div><div>{{ whois.asn }}</div></div>
+      <div class="row"><div class="label">ASN Desc</div><div>{{ whois.asn_description }}</div></div>
+      <div class="row"><div class="label">CIDR</div><div>{{ whois.cidr }}</div></div>
+      <div class="row"><div class="label">Net Name</div><div>{{ whois.name }}</div></div>
+      <div class="row"><div class="label">Country</div><div>{{ whois.country }}</div></div>
+      <div class="row"><div class="label">Description</div><div>{{ whois.description }}</div></div>
+      <div class="row"><div class="label">Emails</div><div>{{ whois.emails|join(', ') if whois.emails else '' }}</div></div>
+      <div class="row"><div class="label">Name Servers</div><div>{{ whois.nameservers|join(', ') if whois.nameservers else '' }}</div></div>
+    </section>
+    {% endif %}
+    {% endif %}
+  </main>
+</body>
+</html>
